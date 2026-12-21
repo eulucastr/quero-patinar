@@ -1,5 +1,6 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -8,7 +9,7 @@ import { FormScreen } from '@/components/ui/form-screen';
 import { TextField } from '@/components/ui/text-field';
 import { signInWithGoogle } from '@/lib/google';
 import { supabase } from '@/lib/supabase';
-import { spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 
 const ERRORS: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
@@ -21,6 +22,7 @@ const ERRORS: Record<string, string> = {
 
 export default function EntrarScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const [creating, setCreating] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -74,10 +76,6 @@ export default function EntrarScreen() {
           {creating ? 'Crie sua conta.' : 'Entre para encontrar seu próximo rolê.'}
         </AppText>
       </View>
-      <Button label="Continuar com Google" onPress={continueWithGoogle} disabled={sending} />
-      <AppText variant="label" color="textMuted" style={styles.divider}>
-        ou use seu e-mail
-      </AppText>
       <TextField
         label="E-mail"
         value={email}
@@ -107,6 +105,24 @@ export default function EntrarScreen() {
         onPress={submit}
         disabled={sending}
       />
+      <AppText variant="label" color="textMuted" style={styles.divider}>
+        ou
+      </AppText>
+      <Pressable
+        accessibilityRole="button"
+        onPress={continueWithGoogle}
+        disabled={sending}
+        style={({ pressed }) => [
+          styles.google,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed || sending ? 0.7 : 1,
+          },
+        ]}>
+        <Ionicons name="logo-google" size={20} color={colors.text} />
+        <AppText variant="label">Continuar com Google</AppText>
+      </Pressable>
       <Button
         label={creating ? 'Já tenho conta' : 'Quero me cadastrar'}
         variant="accent"
@@ -122,6 +138,15 @@ export default function EntrarScreen() {
 const styles = StyleSheet.create({
   divider: {
     textAlign: 'center',
+  },
+  google: {
+    flexDirection: 'row',
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderRadius: radius.pill,
   },
   header: {
     alignItems: 'center',
