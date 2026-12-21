@@ -16,7 +16,7 @@ const PROBLEMS = {
 
 export function LocationField({ form }: { form: ProfileFormState }) {
   const { colors } = useAppTheme();
-  const { city, neighborhood } = form.values;
+  const { city } = form.values;
   // Só busca sozinho quando ainda não há cidade.
   const { loading, problem, locate } = useDeviceCity(!city, form.setPlace);
 
@@ -27,7 +27,7 @@ export function LocationField({ form }: { form: ProfileFormState }) {
         <View style={styles.text}>
           <AppText variant="subtitle">{city || 'Sua cidade'}</AppText>
           <AppText color="textMuted">
-            {neighborhood ?? 'Preenchida pelo GPS. Suas coordenadas não são salvas.'}
+            Preenchida pelo GPS. Suas coordenadas não são salvas.
           </AppText>
         </View>
         {loading && <ActivityIndicator color={colors.tint} />}

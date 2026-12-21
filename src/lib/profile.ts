@@ -39,7 +39,6 @@ export type Profile = {
   username: string;
   name: string;
   city: string;
-  neighborhood: string | null;
   skates: Value<typeof SKATES> | 'ambos'; // 'ambos' = inline e quad
   modalities: Value<typeof MODALITIES>[];
   level: Value<typeof LEVELS>;
@@ -77,7 +76,7 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
   const [publicData, privateData] = await Promise.all([
     supabase
       .from('profiles')
-      .select('username, name, city, neighborhood, skates, modalities, level, bio')
+      .select('username, name, city, skates, modalities, level, bio')
       .eq('id', userId)
       .maybeSingle(),
     supabase

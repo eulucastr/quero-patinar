@@ -27,6 +27,10 @@ export default function TabLayout() {
         options={{ title: 'Mapa', tabBarIcon: tabIcon('map', 'map-outline') }}
       />
       <Tabs.Screen
+        name="comunidade"
+        options={{ title: 'Comunidade', tabBarIcon: tabIcon('people', 'people-outline') }}
+      />
+      <Tabs.Screen
         name="eventos"
         options={{ title: 'Eventos', tabBarIcon: tabIcon('calendar', 'calendar-outline') }}
       />

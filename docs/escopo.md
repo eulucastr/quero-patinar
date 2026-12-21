@@ -15,6 +15,15 @@ A free social network for skaters, with a map as its main feature. The whole int
 - **Region:** the map covers all of Brazil. The first spots, events and tests are in Rio de Janeiro. Nothing is locked to Rio.
 - **Platforms:** iOS first (the available test device is an iPhone), Android later. Code stays cross-platform.
 
+## Groups (Comunidade)
+
+Skater groups form around cities. A group has a name, logo, city, description and participants, and organizes events.
+
+- Any user can create a group and join any other group, with no approval.
+- The creator is the admin and can edit or delete the group.
+- Events will be able to belong to a group.
+- Needed before public launch: reporting groups and removing members.
+
 ## Features by phase
 
 Spots and events come first because they stay useful while there are few users.
@@ -22,6 +31,7 @@ Spots and events come first because they stay useful while there are few users.
 ### 1. First release (MVP)
 
 - Sign-up and profile (skates, modalities, skill level, city)
+- Groups: create, join, leave (Comunidade tab)
 - Map with skating spots
 - Adding spots with photos
 - Events with "Eu vou" (RSVP) and a share link
@@ -40,6 +50,7 @@ Spots and events come first because they stay useful while there are few users.
 - Photo feed, likes and comments
 - Spot ratings
 - Group chats
+- Group moderation
 
 ## Safety and privacy rules
 

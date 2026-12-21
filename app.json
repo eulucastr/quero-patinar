@@ -41,7 +41,15 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "O Quero Patinar usa sua localização para preencher sua cidade e bairro."
+          "locationWhenInUsePermission": "O Quero Patinar usa sua localização para preencher sua cidade."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Quero Patinar acessa suas fotos para você escolher o logo do grupo.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

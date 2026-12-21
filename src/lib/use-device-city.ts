@@ -2,12 +2,12 @@ import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-export type Place = { city: string; neighborhood: string | null };
+export type Place = { city: string };
 
 export type LocationProblem = 'denied' | 'disabled' | 'failed';
 
 /**
- * Descobre cidade e bairro pelo GPS. As coordenadas não são guardadas.
+ * Descobre a cidade pelo GPS. As coordenadas não são guardadas.
  * Com `automatic`, busca sozinho ao abrir e ao voltar das Configurações.
  */
 export function useDeviceCity(automatic: boolean, onFound: (place: Place) => void) {
@@ -29,7 +29,7 @@ export function useDeviceCity(automatic: boolean, onFound: (place: Place) => voi
       const city = address?.city ?? address?.subregion;
       if (!city) return setProblem('failed');
 
-      onFound({ city, neighborhood: address.district ?? null });
+      onFound({ city });
     } catch {
       setProblem('failed');
     } finally {

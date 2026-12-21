@@ -25,7 +25,7 @@ export default function PerfilScreen() {
           <Card>
             <AppText variant="title">{profile.name}</AppText>
             <AppText color="textMuted">@{profile.username}</AppText>
-            <AppText>{[profile.neighborhood, profile.city].filter(Boolean).join(', ')}</AppText>
+            <AppText>{profile.city}</AppText>
             <AppText variant="label" color="textMuted">
               Patins: {skatesLabel(profile.skates)} · {labelFor(LEVELS, profile.level)}
             </AppText>

@@ -28,7 +28,6 @@ function initialValues(profile: Profile | null, suggestedName: string) {
     username: profile?.username ?? '',
     birthDate: profile ? formatBirthDate(profile.birth_date) : '',
     city: profile?.city ?? '',
-    neighborhood: profile?.neighborhood ?? null,
     skates: toSkateList(profile?.skates),
     modalities: profile?.modalities ?? [],
     level: profile?.level,
@@ -60,7 +59,6 @@ export function useProfileForm() {
   const setPlace = useCallback(
     (place: Place) => {
       set('city', place.city.slice(0, 60));
-      set('neighborhood', place.neighborhood?.slice(0, 60) ?? null);
     },
     [set],
   );
@@ -106,7 +104,6 @@ export function useProfileForm() {
         username: values.username,
         birth_date,
         city: values.city,
-        neighborhood: values.neighborhood,
         skates,
         modalities: values.modalities,
         level: values.level,

@@ -20,7 +20,7 @@ One look on iOS and Android. The values live in `src/theme/index.ts`; this file 
 - **Icons:** Ionicons only. Filled when selected, outline otherwise.
 - **Spacing and corners:** use `spacing` and `radius`; no loose numbers.
 - **Components:** use `src/components/ui` (`AppText`, `Button`, `Card`, `Chip`, `EmptyState`, `TextField`, `ChoiceGroup`, `FormScreen`) before creating new ones. Errors use the `danger` colour.
-- **Navigation:** JavaScript tabs from `expo-router/js-tabs`, not native tabs.
+- **Navigation:** JavaScript tabs from `expo-router/js-tabs` and JavaScript stack from `expo-router/js-stack`, not the native ones.
 - **Platforms:** no platform-specific styling without a clear reason.
 
 ## What stays native
