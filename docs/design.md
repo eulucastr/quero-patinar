@@ -10,7 +10,7 @@ One look on iOS and Android. The values live in `src/theme/index.ts`; this file 
 | Lima `accent` | `#C6F432` | Highlights and floating actions, always with dark text (`onAccent`) |
 | Tinta `text` | `#241252` | Text |
 
-- Dark mode has its own values for every colour token.
+- Dark mode has its own values for every colour token. People choose Claro, Escuro or Sistema (default) in Perfil; the choice is saved on the device (`src/theme/preference.ts`).
 - Use `tint` (not `primary`) for coloured text and icons on a background, so it stays readable in dark mode.
 - Never use lima for text on a light background.
 

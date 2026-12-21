@@ -11,8 +11,10 @@ import { useEffect } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { fonts, typography, useAppTheme } from '@/theme';
+import { applyThemePreference, getThemePreference } from '@/theme/preference';
 
 SplashScreen.preventAutoHideAsync();
+applyThemePreference(getThemePreference());
 
 function tabIcon(active: IoniconsIconName, inactive: IoniconsIconName) {
   return function TabIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
