@@ -1,5 +1,11 @@
-import { EmBreve } from '@/components/em-breve';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function EventosScreen() {
-  return <EmBreve titulo="Eventos" descricao="Em breve: encontre e divulgue rolês de patins." />;
+  return (
+    <EmptyState
+      icon="calendar"
+      title="Rolês à vista"
+      description="Em breve: encontre e divulgue rolês de patins."
+    />
+  );
 }

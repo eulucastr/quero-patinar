@@ -1,5 +1,11 @@
-import { EmBreve } from '@/components/em-breve';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function PerfilScreen() {
-  return <EmBreve titulo="Perfil" descricao="Em breve: seus patins, modalidades e cidade." />;
+  return (
+    <EmptyState
+      icon="person"
+      title="Seu perfil"
+      description="Em breve: seus patins, modalidades e cidade."
+    />
+  );
 }

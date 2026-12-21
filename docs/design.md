@@ -1,0 +1,28 @@
+# Quero Patinar: design rules
+
+One look on iOS and Android. The values live in `src/theme/index.ts`; this file says how to use them.
+
+## Identity
+
+| Colour | Light | Use |
+|---|---|---|
+| Roxo `primary` | `#5B2EE5` | Main buttons, pins |
+| Lima `accent` | `#C6F432` | Highlights and floating actions, always with dark text (`onAccent`) |
+| Tinta `text` | `#241252` | Text |
+
+- Dark mode has its own values for every colour token.
+- Use `tint` (not `primary`) for coloured text and icons on a background, so it stays readable in dark mode.
+- Never use lima for text on a light background.
+
+## Rules
+
+- **Font:** Nunito (400, 600, 700). Use `AppText` with a variant; do not set `fontWeight`.
+- **Icons:** Ionicons only. Filled when selected, outline otherwise.
+- **Spacing and corners:** use `spacing` and `radius`; no loose numbers.
+- **Components:** use `src/components/ui` (`AppText`, `Button`, `Card`, `Chip`, `EmptyState`) before creating new ones.
+- **Navigation:** JavaScript tabs from `expo-router/js-tabs`, not native tabs.
+- **Platforms:** no platform-specific styling without a clear reason.
+
+## What stays native
+
+Base map (Apple Maps on iOS, Google Maps on Android), keyboard, permission prompts and back gestures.
