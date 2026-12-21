@@ -1,22 +1,22 @@
-import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 import { useRef, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MapPin } from '@/components/map-pin';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { RIO_DE_JANEIRO } from '@/lib/map';
-import { radius, spacing, useAppTheme } from '@/theme';
+import { spacing } from '@/theme';
 
 export type Point = { latitude: number; longitude: number };
 
 type Props = {
   visible: boolean;
   initial: Point | null;
-  icon: IoniconsIconName;
+  kind: 'spot' | 'group';
   title: string;
   hint: string;
   onConfirm: (point: Point) => void;
@@ -34,9 +34,8 @@ export function LocationPicker({ visible, ...props }: Props) {
 }
 
 /** O pino fica parado no centro e a pessoa arrasta o mapa por baixo dele. */
-function Picker({ initial, icon, title, hint, onConfirm, onCancel }: Omit<Props, 'visible'>) {
+function Picker({ initial, kind, title, hint, onConfirm, onCancel }: Omit<Props, 'visible'>) {
   const insets = useSafeAreaInsets();
-  const { colors } = useAppTheme();
   const mapRef = useRef<MapView>(null);
   const [start] = useState<Region>(initial ? { ...initial, ...CLOSE } : RIO_DE_JANEIRO);
   const region = useRef<Region>(start);
@@ -65,8 +64,9 @@ function Picker({ initial, icon, title, hint, onConfirm, onCancel }: Omit<Props,
       />
 
       <View style={styles.center} pointerEvents="none">
-        <View style={[styles.pin, { backgroundColor: colors.primary }]}>
-          <Ionicons name={icon} size={20} color={colors.onPrimary} />
+        {/* O espaço embaixo deixa a ponta do pino exatamente no centro. */}
+        <View style={styles.pin}>
+          <MapPin kind={kind} />
         </View>
       </View>
 
@@ -80,6 +80,7 @@ function Picker({ initial, icon, title, hint, onConfirm, onCancel }: Omit<Props,
       <View style={[styles.bottom, { bottom: insets.bottom + spacing.md }]}>
         <Button
           label="Confirmar local"
+          variant={kind}
           onPress={() => {
             const { latitude, longitude } = region.current;
             onConfirm({ latitude, longitude });
@@ -104,13 +105,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pin: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    borderRadius: radius.pill,
+    marginBottom: 56,
   },
   top: {
     position: 'absolute',

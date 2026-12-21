@@ -90,7 +90,7 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
       <LocationPicker
         visible={picking}
         initial={point}
-        icon="location"
+        kind="spot"
         title="Onde fica o pico"
         hint="Arraste o mapa até o pino ficar no lugar de patinar. Todos verão este local."
         onConfirm={(chosen) => {
@@ -133,7 +133,12 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
           {errors.form}
         </AppText>
       )}
-      <Button label={saving ? 'Salvando…' : 'Adicionar pico'} onPress={submit} disabled={saving} />
+      <Button
+        label={saving ? 'Salvando…' : 'Adicionar pico'}
+        variant="spot"
+        onPress={submit}
+        disabled={saving}
+      />
     </>
   );
 }

@@ -1,25 +1,52 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { radius, spacing, useAppTheme } from '@/theme';
+import { radius, spacing, useAppTheme, type Colors } from '@/theme';
 
-export function Chip({ label }: { label: string }) {
+type Props = {
+  label: string;
+  /** Com `onPress`, o chip vira um filtro selecionável. */
+  onPress?: () => void;
+  selected?: boolean;
+  tone?: 'primary' | 'spot' | 'group' | 'event';
+};
+
+const FOREGROUND = {
+  primary: 'onPrimary',
+  spot: 'onSpot',
+  group: 'onGroup',
+  event: 'onEvent',
+} as const satisfies Record<string, keyof Colors>;
+
+export function Chip({ label, onPress, selected = false, tone = 'primary' }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <View style={[styles.chip, { borderColor: colors.border }]}>
-      <AppText variant="label" color="tint">
+    <Pressable
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityState={{ selected }}
+      disabled={!onPress}
+      onPress={onPress}
+      hitSlop={6}
+      style={[
+        styles.chip,
+        {
+          backgroundColor: selected ? colors[tone] : colors.surface,
+          borderColor: selected ? colors[tone] : colors.border,
+        },
+      ]}>
+      <AppText variant="label" color={selected ? FOREGROUND[tone] : 'text'}>
         {label}
       </AppText>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderWidth: 1,
+    paddingVertical: spacing.sm,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.pill,
   },
 });

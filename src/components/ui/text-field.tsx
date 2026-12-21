@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderWidth: 1,
     borderRadius: radius.md,
+    letterSpacing: 0,
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
   },

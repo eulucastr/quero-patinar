@@ -119,7 +119,7 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
       <LocationPicker
         visible={picking}
         initial={point}
-        icon="people"
+        kind="group"
         title="Onde o grupo aparece"
         hint="Arraste o mapa até um ponto de encontro público. Todos verão este local, então não marque sua casa."
         onConfirm={choosePoint}
@@ -144,7 +144,12 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
           {errors.form}
         </AppText>
       )}
-      <Button label={saving ? 'Salvando…' : submitLabel} onPress={submit} disabled={saving} />
+      <Button
+        label={saving ? 'Salvando…' : submitLabel}
+        variant="group"
+        onPress={submit}
+        disabled={saving}
+      />
     </>
   );
 }

@@ -16,6 +16,7 @@ import {
 } from '@/lib/review';
 import { imageUrl } from '@/lib/storage';
 import { useFocusData } from '@/lib/use-focus-data';
+import { useTabBarSpace } from '@/lib/use-tab-bar-space';
 import { radius, spacing, useAppTheme } from '@/theme';
 
 const STATUSES = [
@@ -34,6 +35,7 @@ export default function ModeracaoScreen() {
 function ReviewList() {
   const router = useRouter();
   const { colors } = useAppTheme();
+  const bottomSpace = useTabBarSpace();
   const [status, setStatus] = useState<ReviewStatus>('pending');
   const [busyId, setBusyId] = useState<string | null>(null);
   const loader = useCallback(() => fetchReviewItems(status), [status]);
@@ -54,7 +56,7 @@ function ReviewList() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
       data={data ?? []}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={

@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/lib/auth';
 import { fetchMyGroups, logoUrl, type Group } from '@/lib/groups';
 import { useFocusData } from '@/lib/use-focus-data';
+import { useTabBarSpace } from '@/lib/use-tab-bar-space';
 import { spacing, useAppTheme } from '@/theme';
 
 export default function ComunidadeScreen() {
@@ -31,18 +32,19 @@ export default function ComunidadeScreen() {
 function MyGroups({ userId }: { userId: string }) {
   const router = useRouter();
   const { colors } = useAppTheme();
+  const bottomSpace = useTabBarSpace();
   const loader = useCallback(() => fetchMyGroups(userId), [userId]);
   const { data, failed, reload } = useFocusData<Group[]>(loader);
 
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
       data={data ?? []}
       keyExtractor={(group) => group.id}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Button label="Criar grupo" onPress={() => router.push('/novo-grupo')} />
+          <Button label="Criar grupo" variant="group" onPress={() => router.push('/novo-grupo')} />
           <AppText variant="subtitle">Meus grupos</AppText>
         </View>
       }

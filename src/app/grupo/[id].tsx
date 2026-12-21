@@ -86,12 +86,13 @@ export default function GrupoScreen() {
       {isAdmin ? (
         <Button
           label="Editar grupo"
+          variant="group"
           onPress={() => router.push({ pathname: '/editar-grupo', params: { id } })}
         />
       ) : (
         <Button
           label={isMember ? 'Sair do grupo' : 'Participar'}
-          variant={isMember ? 'accent' : 'primary'}
+          variant={isMember ? 'accent' : 'group'}
           disabled={busy}
           onPress={() =>
             run(() => (isMember ? leaveGroup(id, userId!) : joinGroup(id)), reload)

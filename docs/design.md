@@ -1,26 +1,31 @@
 # Quero Patinar: design rules
 
-One look on iOS and Android. The values live in `src/theme/index.ts`; this file says how to use them.
+One look on iOS and Android, white and near-black, with colour coming from the map, photos and three highlights. The values live in `src/theme/index.ts`.
 
-## Identity
+## Colours
 
-| Colour | Light | Use |
+| Token | Value | Use |
 |---|---|---|
-| Roxo `primary` | `#5B2EE5` | Main buttons, pins |
-| Lima `accent` | `#C6F432` | Highlights and floating actions, always with dark text (`onAccent`) |
-| Tinta `text` | `#241252` | Text |
+| `spot` | `#0A9396` | Spots. Near-black on top (`onSpot`) |
+| `group` | `#EE9B00` | Groups. Near-black on top (`onGroup`) |
+| `event` | `#AE2012` | Events. White on top (`onEvent`) |
+| `primary` | near-black | General actions and the tab bar (inverted in dark mode) |
+| `accent` | light grey | Secondary actions |
 
-- Dark mode has its own values for every colour token. People choose Claro, Escuro or Sistema (default) in Perfil; the choice is saved on the device (`src/theme/preference.ts`).
-- Use `tint` (not `primary`) for coloured text and icons on a background, so it stays readable in dark mode.
-- Never use lima for text on a light background.
+- Highlights mark what something is: pins, chips, buttons and tags. Never for general actions.
+- Use highlights as fills or rings, not as text colour: orange on white is unreadable.
+- Never rely on colour alone: each type also has its icon or label.
+- Red is also the colour of events, so errors and destructive actions need clear wording.
+- Dark mode has its own values. People choose Claro, Escuro or Sistema (default) in Perfil.
 
 ## Rules
 
-- **Font:** Nunito (400, 600, 700). Use `AppText` with a variant; do not set `fontWeight`.
-- **Icons:** Ionicons only. Filled when selected, outline otherwise.
-- **Spacing and corners:** use `spacing` and `radius`; no loose numbers.
-- **Components:** use `src/components/ui` (`AppText`, `Button`, `Card`, `Chip`, `EmptyState`, `TextField`, `ChoiceGroup`, `FormScreen`) before creating new ones. Errors use the `danger` colour.
-- **Navigation:** JavaScript tabs from `expo-router/js-tabs` and JavaScript stack from `expo-router/js-stack`, not the native ones.
+- **Font:** Inter. Use `AppText` with a variant; do not set `fontWeight`.
+- **Icons:** Ionicons only.
+- **Shapes:** very rounded (`radius`), soft `shadow` on anything floating. Use `spacing`, no loose numbers.
+- **Components:** use `src/components/ui` before creating new ones.
+- **Navigation:** floating tab bar (`src/components/floating-tab-bar.tsx`) with a **+** button. Screens inside tabs leave room with `useTabBarSpace()`. The stack uses `expo-router/js-stack`.
+- **Map:** full screen, with search, filter chips and details sliding up from the bottom.
 - **Platforms:** no platform-specific styling without a clear reason.
 
 ## What stays native

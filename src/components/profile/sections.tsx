@@ -146,7 +146,7 @@ function ToggleRow({ label, value, onChange }: ToggleRowProps) {
         value={value}
         onValueChange={onChange}
         trackColor={{ false: colors.border, true: colors.primary }}
-        thumbColor="#FFFFFF"
+        thumbColor={value ? colors.onPrimary : '#FFFFFF'}
       />
     </View>
   );

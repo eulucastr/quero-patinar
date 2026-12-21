@@ -1,6 +1,7 @@
-import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
-import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/js-stack';
@@ -20,7 +21,12 @@ applyThemePreference(getThemePreference());
 
 export default function RootLayout() {
   const { isDark, colors } = useAppTheme();
-  const [loaded, error] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold });
+  const [loaded, error] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
 
   if (!loaded && !error) return null;
 
@@ -49,6 +55,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { status, session, profile, isAdmin, reload, signOut } = useAuth();
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();
@@ -77,6 +84,7 @@ function RootNavigator() {
       screenOptions={{
         headerTitleAlign: 'center',
         headerTitleStyle: typography.subtitle,
+        headerStyle: { backgroundColor: colors.background, elevation: 0, shadowOpacity: 0 },
         headerBackButtonDisplayMode: 'minimal',
       }}>
       <Stack.Protected guard={!signedOut && !needsProfile}>

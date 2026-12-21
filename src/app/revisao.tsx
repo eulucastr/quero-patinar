@@ -4,8 +4,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
-import { GroupPin } from '@/components/group/group-pin';
-import { SpotPin } from '@/components/spot-pin';
+import { MapPin } from '@/components/map-pin';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -109,8 +108,8 @@ export default function RevisaoScreen() {
         <MapView
           style={styles.map}
           initialRegion={{ ...point, latitudeDelta: 0.01, longitudeDelta: 0.01 }}>
-          <Marker coordinate={point} anchor={{ x: 0.5, y: 0.5 }}>
-            {kind === 'group' ? <GroupPin uri={image} selected={false} /> : <SpotPin selected={false} />}
+          <Marker coordinate={point} anchor={{ x: 0.5, y: 1 }}>
+            <MapPin kind={kind} uri={image} />
           </Marker>
         </MapView>
       ) : (

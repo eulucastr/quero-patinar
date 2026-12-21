@@ -11,8 +11,8 @@ export function GroupLogo({ uri, size = 56 }: { uri: string | null; size?: numbe
   if (uri) return <Image source={{ uri }} style={shape} accessibilityLabel="Logo do grupo" />;
 
   return (
-    <View style={[styles.placeholder, shape, { backgroundColor: colors.accent }]}>
-      <Ionicons name="people" size={size / 2} color={colors.onAccent} />
+    <View style={[styles.placeholder, shape, { backgroundColor: colors.group }]}>
+      <Ionicons name="people" size={size / 2} color={colors.onGroup} />
     </View>
   );
 }

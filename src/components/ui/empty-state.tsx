@@ -10,15 +10,16 @@ type Props = {
   title: string;
   description: string;
   children?: ReactNode;
+  tone?: 'accent' | 'event';
 };
 
-export function EmptyState({ icon, title, description, children }: Props) {
+export function EmptyState({ icon, title, description, children, tone = 'accent' }: Props) {
   const { colors } = useAppTheme();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.iconCircle, { backgroundColor: colors.accent }]}>
-        <Ionicons name={icon} size={40} color={colors.onAccent} />
+      <View style={[styles.iconCircle, { backgroundColor: colors[tone] }]}>
+        <Ionicons name={icon} size={40} color={tone === 'event' ? colors.onEvent : colors.onAccent} />
       </View>
       <AppText variant="title">{title}</AppText>
       <AppText color="textMuted" style={styles.description}>
