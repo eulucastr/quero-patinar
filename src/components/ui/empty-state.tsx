@@ -1,4 +1,5 @@
 import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ionicons';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
@@ -8,9 +9,10 @@ type Props = {
   icon: IoniconsIconName;
   title: string;
   description: string;
+  children?: ReactNode;
 };
 
-export function EmptyState({ icon, title, description }: Props) {
+export function EmptyState({ icon, title, description, children }: Props) {
   const { colors } = useAppTheme();
 
   return (
@@ -22,6 +24,7 @@ export function EmptyState({ icon, title, description }: Props) {
       <AppText color="textMuted" style={styles.description}>
         {description}
       </AppText>
+      {children}
     </View>
   );
 }

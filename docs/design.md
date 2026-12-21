@@ -19,7 +19,7 @@ One look on iOS and Android. The values live in `src/theme/index.ts`; this file 
 - **Font:** Nunito (400, 600, 700). Use `AppText` with a variant; do not set `fontWeight`.
 - **Icons:** Ionicons only. Filled when selected, outline otherwise.
 - **Spacing and corners:** use `spacing` and `radius`; no loose numbers.
-- **Components:** use `src/components/ui` (`AppText`, `Button`, `Card`, `Chip`, `EmptyState`) before creating new ones.
+- **Components:** use `src/components/ui` (`AppText`, `Button`, `Card`, `Chip`, `EmptyState`, `TextField`, `ChoiceGroup`, `FormScreen`) before creating new ones. Errors use the `danger` colour.
 - **Navigation:** JavaScript tabs from `expo-router/js-tabs`, not native tabs.
 - **Platforms:** no platform-specific styling without a clear reason.
 

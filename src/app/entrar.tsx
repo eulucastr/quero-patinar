@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
+import { FormScreen } from '@/components/ui/form-screen';
+import { TextField } from '@/components/ui/text-field';
+import { supabase } from '@/lib/supabase';
+import { spacing } from '@/theme';
+
+const ERRORS: Record<string, string> = {
+  invalid_credentials: 'E-mail ou senha incorretos.',
+  user_already_exists: 'Já existe uma conta com esse e-mail.',
+  weak_password: 'Senha fraca. Use uma senha maior.',
+  email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
+  over_request_rate_limit: 'Muitas tentativas. Espere um pouco.',
+  over_email_send_rate_limit: 'Muitas tentativas. Espere um pouco.',
+};
+
+export default function EntrarScreen() {
+  const insets = useSafeAreaInsets();
+  const [creating, setCreating] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [sending, setSending] = useState(false);
+
+  async function submit() {
+    if (!supabase) return;
+    if (!email.includes('@')) return setMessage({ text: 'Escreva seu e-mail.', isError: true });
+    if (password.length < 8) {
+      return setMessage({ text: 'A senha precisa de pelo menos 8 caracteres.', isError: true });
+    }
+
+    setMessage(null);
+    setSending(true);
+    const credentials = { email: email.trim(), password };
+    const { data, error } = creating
+      ? await supabase.auth.signUp(credentials)
+      : await supabase.auth.signInWithPassword(credentials);
+    setSending(false);
+
+    if (error) {
+      setMessage({
+        text: ERRORS[error.code ?? ''] ?? 'Não foi possível entrar. Tente de novo.',
+        isError: true,
+      });
+    } else if (!data.session) {
+      // Acontece quando a confirmação de e-mail está ligada no Supabase.
+      setCreating(false);
+      setMessage({ text: 'Enviamos um e-mail para confirmar sua conta.', isError: false });
+    }
+  }
+
+  return (
+    <FormScreen>
+      <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>
+        <AppText variant="title">Quero Patinar</AppText>
+        <AppText color="textMuted">
+          {creating ? 'Crie sua conta.' : 'Entre para encontrar seu próximo rolê.'}
+        </AppText>
+      </View>
+      <TextField
+        label="E-mail"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <TextField
+        label="Senha"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        textContentType={creating ? 'newPassword' : 'password'}
+        autoComplete={creating ? 'new-password' : 'current-password'}
+        autoCapitalize="none"
+      />
+      {message && (
+        <AppText variant="label" color={message.isError ? 'danger' : 'tint'}>
+          {message.text}
+        </AppText>
+      )}
+      <Button
+        label={sending ? 'Aguarde…' : creating ? 'Criar conta' : 'Entrar'}
+        onPress={submit}
+        disabled={sending}
+      />
+      <Button
+        label={creating ? 'Já tenho conta' : 'Quero me cadastrar'}
+        variant="accent"
+        onPress={() => {
+          setCreating(!creating);
+          setMessage(null);
+        }}
+      />
+    </FormScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+});

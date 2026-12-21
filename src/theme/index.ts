@@ -17,6 +17,7 @@ const light = {
   background: '#F7F5FD',
   surface: '#FFFFFF',
   border: '#E4DFF4',
+  danger: '#B3261E',
 };
 
 export type Colors = typeof light;
@@ -32,6 +33,7 @@ const dark: Colors = {
   background: '#120C24',
   surface: '#1D1536',
   border: '#332955',
+  danger: '#FF8A80',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;

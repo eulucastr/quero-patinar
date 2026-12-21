@@ -8,18 +8,20 @@ type Props = {
   onPress: () => void;
   variant?: 'primary' | 'accent';
   style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
 };
 
-export function Button({ label, onPress, variant = 'primary', style }: Props) {
+export function Button({ label, onPress, variant = 'primary', style, disabled }: Props) {
   const { colors } = useAppTheme();
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
+      disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: colors[variant], opacity: pressed ? 0.8 : 1 },
+        { backgroundColor: colors[variant], opacity: pressed || disabled ? 0.7 : 1 },
         style,
       ]}>
       <AppText variant="label" color={variant === 'primary' ? 'onPrimary' : 'onAccent'}>
