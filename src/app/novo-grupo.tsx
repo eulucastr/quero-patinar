@@ -14,7 +14,14 @@ export default function NovoGrupoScreen() {
     <FormScreen>
       <GroupForm
         userId={session.user.id}
-        initial={{ name: '', city: profile.city, description: null, logo_path: null }}
+        initial={{
+          name: '',
+          city: profile.city,
+          description: null,
+          logo_path: null,
+          latitude: null,
+          longitude: null,
+        }}
         submitLabel="Criar grupo"
         onSubmit={async (input) => {
           const id = await createGroup(input);

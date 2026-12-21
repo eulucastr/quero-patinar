@@ -1,28 +1,21 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { GroupLogo } from '@/components/group/group-logo';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ChoiceGroup } from '@/components/ui/choice-group';
 import { EmptyState } from '@/components/ui/empty-state';
-import { TextField } from '@/components/ui/text-field';
 import { useAuth } from '@/lib/auth';
-import { fetchMyGroups, logoUrl, searchGroups, type Group } from '@/lib/groups';
+import { fetchMyGroups, logoUrl, type Group } from '@/lib/groups';
 import { useFocusData } from '@/lib/use-focus-data';
 import { spacing, useAppTheme } from '@/theme';
 
-const VIEWS = [
-  { value: 'meus', label: 'Meus grupos' },
-  { value: 'descobrir', label: 'Descobrir' },
-] as const;
-
 export default function ComunidadeScreen() {
-  const { session, profile } = useAuth();
+  const userId = useAuth().session?.user.id;
 
-  if (!session || !profile) {
+  if (!userId) {
     return (
       <EmptyState
         icon="people"
@@ -32,45 +25,25 @@ export default function ComunidadeScreen() {
     );
   }
 
-  return <Groups userId={session.user.id} city={profile.city} />;
+  return <MyGroups userId={userId} />;
 }
 
-function Groups({ userId, city }: { userId: string; city: string }) {
+function MyGroups({ userId }: { userId: string }) {
   const router = useRouter();
   const { colors } = useAppTheme();
-  const [view, setView] = useState<(typeof VIEWS)[number]['value']>('meus');
-  const [search, setSearch] = useState('');
-  const loader = useCallback(
-    () => (view === 'meus' ? fetchMyGroups(userId) : searchGroups(search, city)),
-    [view, search, userId, city],
-  );
+  const loader = useCallback(() => fetchMyGroups(userId), [userId]);
   const { data, failed, reload } = useFocusData<Group[]>(loader);
 
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
       data={data ?? []}
       keyExtractor={(group) => group.id}
-      // Passado como elemento para o campo de busca não perder o foco ao digitar.
       ListHeaderComponent={
         <View style={styles.header}>
-          <ChoiceGroup
-            label="Grupos"
-            options={VIEWS}
-            selected={[view]}
-            onPress={setView}
-          />
-          {view === 'descobrir' && (
-            <TextField
-              label="Buscar pelo nome"
-              value={search}
-              onChangeText={setSearch}
-              autoCorrect={false}
-            />
-          )}
           <Button label="Criar grupo" onPress={() => router.push('/novo-grupo')} />
+          <AppText variant="subtitle">Meus grupos</AppText>
         </View>
       }
       renderItem={({ item }) => (
@@ -96,11 +69,12 @@ function Groups({ userId, city }: { userId: string; city: string }) {
             <Button label="Tentar de novo" variant="accent" onPress={reload} />
           </View>
         ) : data ? (
-          <AppText color="textMuted">
-            {view === 'meus'
-              ? 'Você ainda não participa de nenhum grupo. Veja a aba Descobrir.'
-              : 'Nenhum grupo encontrado. Que tal criar um?'}
-          </AppText>
+          <View style={styles.header}>
+            <AppText color="textMuted">
+              Você ainda não participa de nenhum grupo. Encontre grupos no mapa.
+            </AppText>
+            <Button label="Abrir o mapa" variant="accent" onPress={() => router.navigate('/')} />
+          </View>
         ) : (
           <ActivityIndicator color={colors.tint} />
         )

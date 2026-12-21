@@ -7,6 +7,8 @@ export type Group = {
   description: string | null;
   logo_path: string | null;
   created_by: string | null;
+  latitude: number | null;
+  longitude: number | null;
   memberCount: number;
 };
 
@@ -17,10 +19,12 @@ export type GroupInput = {
   city: string;
   description: string | null;
   logo_path: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 const GROUP_FIELDS =
-  'id, name, city, description, logo_path, created_by, group_members(count)' as const;
+  'id, name, city, description, logo_path, created_by, latitude, longitude, group_members(count)' as const;
 const BUCKET = 'group-logos';
 
 type Row = Omit<Group, 'memberCount'> & { group_members: unknown };
@@ -53,17 +57,15 @@ export async function fetchMyGroups(userId: string) {
   return (data as Row[]).map(toGroup);
 }
 
-/** Busca por nome, com os grupos da cidade da pessoa primeiro. */
-export async function searchGroups(search: string, city: string) {
-  let query = client().from('groups').select(GROUP_FIELDS).order('name').limit(100);
-  const term = search.trim().replace(/[\\%_]/g, '\\$&');
-  if (term) query = query.ilike('name', `%${term}%`);
-
-  const { data, error } = await query;
+/** Grupos com local marcado, para o mapa. */
+export async function fetchMapGroups() {
+  const { data, error } = await client()
+    .from('groups')
+    .select(GROUP_FIELDS)
+    .not('latitude', 'is', null)
+    .limit(500);
   if (error) throw error;
-
-  const near = (group: Group) => Number(group.city.toLowerCase() === city.toLowerCase());
-  return (data as Row[]).map(toGroup).sort((a, b) => near(b) - near(a));
+  return (data as Row[]).map(toGroup);
 }
 
 export async function fetchGroup(id: string) {

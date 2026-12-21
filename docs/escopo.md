@@ -20,6 +20,7 @@ A free social network for skaters, with a map as its main feature. The whole int
 Skater groups form around cities. A group has a name, logo, city, description and participants, and organizes events.
 
 - Any user can create a group and join any other group, with no approval.
+- Each group has a pin on the map, at a public meeting place. New groups are found only on the Mapa tab; Comunidade lists your own groups.
 - The creator is the admin and can edit or delete the group.
 - Events will be able to belong to a group.
 - Needed before public launch: reporting groups and removing members.
