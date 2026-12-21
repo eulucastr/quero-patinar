@@ -48,7 +48,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { status, session, profile, reload, signOut } = useAuth();
+  const { status, session, profile, isAdmin, reload, signOut } = useAuth();
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();
@@ -90,6 +90,9 @@ function RootNavigator() {
         <Stack.Screen name="novo-pico" options={{ title: 'Novo pico' }} />
         <Stack.Screen name="novo-grupo" options={{ title: 'Novo grupo' }} />
         <Stack.Screen name="editar-grupo" options={{ title: 'Editar grupo' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={isAdmin}>
+        <Stack.Screen name="revisao" options={{ title: 'Detalhes' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedOut}>
         <Stack.Screen name="entrar" options={{ headerShown: false }} />

@@ -29,6 +29,8 @@ Skater groups form around cities. A group has a name, logo, city, description an
 
 New groups and spots are visible right away and marked as pending. An admin approves or rejects them in the Moderação tab. Rejected items are hidden from everyone except their creator and admins, and can be restored. Editing an approved group sends it back to pending. Events will use the same flow.
 
+Content created by an admin is approved automatically. The map opens at the person's current location, or Rio de Janeiro if unavailable.
+
 Admins are added only in the Supabase SQL Editor; the database enforces the permissions.
 
 ## Features by phase

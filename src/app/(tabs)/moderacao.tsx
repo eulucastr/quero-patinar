@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Redirect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -67,13 +67,23 @@ function ReviewList() {
         );
         return (
           <Card>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.summary}
+              onPress={() =>
+                router.push({ pathname: '/revisao', params: { kind: item.kind, id: item.id } })
+              }>
             <AppText variant="label" color="tint">
               {item.kind === 'group' ? 'Grupo' : 'Pico'}
               {item.author ? ` · por @${item.author}` : ''}
             </AppText>
             {image && <Image source={{ uri: image }} style={styles.image} contentFit="contain" />}
             <AppText variant="subtitle">{item.name}</AppText>
-            {!!item.description && <AppText>{item.description}</AppText>}
+            {!!item.description && <AppText numberOfLines={2}>{item.description}</AppText>}
+            <AppText variant="label" color="tint">
+              Ver detalhes ›
+            </AppText>
+            </Pressable>
             {item.latitude !== null && item.longitude !== null && (
               <Button
                 label="Ver no mapa"
@@ -128,6 +138,9 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     padding: spacing.md,
+  },
+  summary: {
+    gap: spacing.sm,
   },
   image: {
     width: '100%',

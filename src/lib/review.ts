@@ -69,3 +69,67 @@ export async function setReviewStatus(kind: ReviewKind, id: string, status: Revi
   });
   if (error) throw error;
 }
+
+export const STATUS_LABELS: Record<ReviewStatus, string> = {
+  pending: 'Pendente',
+  approved: 'Aprovado',
+  rejected: 'Recusado',
+};
+
+export type ReviewDetail = {
+  name: string;
+  description: string | null;
+  imagePath: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  status: ReviewStatus;
+  author: string | null;
+  createdAt: string;
+  city: string | null; // só grupos
+  modalities: string[]; // só picos
+  members: { id: string; username: string; name: string }[] | null; // só grupos
+};
+
+const COMMON = 'name, description, latitude, longitude, status, created_at';
+
+export async function fetchReviewDetail(kind: ReviewKind, id: string): Promise<ReviewDetail> {
+  const isGroup = kind === 'group';
+  const { data, error } = await client()
+    .from(isGroup ? 'groups' : 'spots')
+    .select(
+      isGroup
+        ? `${COMMON}, city, logo_path, author:profiles!groups_created_by_fkey(username)`
+        : `${COMMON}, modalities, photo_path, author:profiles(username)`,
+    )
+    .eq('id', id)
+    .single();
+  if (error) throw error;
+
+  let members: ReviewDetail['members'] = null;
+  if (isGroup) {
+    const result = await client()
+      .from('group_members')
+      .select('profiles(id, username, name)')
+      .eq('group_id', id)
+      .order('joined_at');
+    if (result.error) throw result.error;
+    members = result.data.map(
+      (row) => row.profiles as unknown as NonNullable<ReviewDetail['members']>[number],
+    );
+  }
+
+  const row = data as unknown as Record<string, unknown>;
+  return {
+    name: row.name as string,
+    description: row.description as string | null,
+    imagePath: (row.logo_path ?? row.photo_path ?? null) as string | null,
+    latitude: row.latitude as number | null,
+    longitude: row.longitude as number | null,
+    status: row.status as ReviewStatus,
+    author: (row.author as { username: string } | null)?.username ?? null,
+    createdAt: row.created_at as string,
+    city: (row.city as string | undefined) ?? null,
+    modalities: (row.modalities as string[] | undefined) ?? [],
+    members,
+  };
+}

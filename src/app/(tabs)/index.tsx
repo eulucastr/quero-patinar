@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
 import { GroupLogo } from '@/components/group/group-logo';
@@ -13,13 +13,13 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { useAuth } from '@/lib/auth';
 import { fetchMapGroups, logoUrl } from '@/lib/groups';
-import { RIO_DE_JANEIRO } from '@/lib/map';
 import { labelFor, MODALITIES } from '@/lib/profile';
 import { fetchMapSpots } from '@/lib/spots';
 import { imageUrl } from '@/lib/storage';
 import { useFocusData } from '@/lib/use-focus-data';
+import { useInitialRegion } from '@/lib/use-initial-region';
 import { useMyLocation } from '@/lib/use-my-location';
-import { radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 
 const CLOSE = { latitudeDelta: 0.02, longitudeDelta: 0.02 };
 
@@ -31,6 +31,8 @@ export default function MapaScreen() {
   const { session, profile } = useAuth();
   const userId = profile ? session?.user.id : undefined;
   const myLocation = useMyLocation();
+  const initialRegion = useInitialRegion();
+  const { colors } = useAppTheme();
   const loader = useCallback(async () => {
     if (!userId) return { groups: [], spots: [] };
     const [groups, spots] = await Promise.all([fetchMapGroups(userId), fetchMapSpots(userId)]);
@@ -47,13 +49,25 @@ export default function MapaScreen() {
     mapRef.current?.animateToRegion({ latitude: Number(lat), longitude: Number(lng), ...CLOSE });
   }, [lat, lng]);
 
+  if (!initialRegion) {
+    return (
+      <ActivityIndicator
+        style={[styles.container, { backgroundColor: colors.background }]}
+        color={colors.tint}
+      />
+    );
+  }
+
   return (
     <View style={styles.container}>
       <MapView
         ref={mapRef}
         style={styles.map}
-        initialRegion={RIO_DE_JANEIRO}
-        showsUserLocation={myLocation.granted}
+        initialRegion={
+          lat && lng ? { latitude: Number(lat), longitude: Number(lng), ...CLOSE } : initialRegion
+        }
+        // A permissão pode ter sido dada agora, na abertura do mapa.
+        showsUserLocation
         showsMyLocationButton={false}
         onPress={(event) => {
           // No iOS, tocar em um pino também dispara o toque no mapa.
