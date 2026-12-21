@@ -9,6 +9,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { Tag } from '@/components/ui/tag';
 import { labelFor, MODALITIES } from '@/lib/profile';
 import {
   fetchReviewDetail,
@@ -65,16 +66,17 @@ export default function RevisaoScreen() {
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
-      <AppText variant="label" color="tint">
-        {kind === 'group' ? 'Grupo' : 'Pico'} · {STATUS_LABELS[item.status]}
-      </AppText>
-      <AppText variant="title">{item.name}</AppText>
-
       {image ? (
         <Image source={{ uri: image }} style={styles.image} contentFit="contain" />
       ) : (
         <AppText color="textMuted">Sem imagem.</AppText>
       )}
+      <Tag
+        tone={kind}
+        icon={kind === 'group' ? 'people' : 'location'}
+        label={`${kind === 'group' ? 'Grupo' : 'Pico'} · ${STATUS_LABELS[item.status]}`}
+      />
+      <AppText variant="title">{item.name}</AppText>
 
       <Card>
         <AppText variant="subtitle">Descrição</AppText>
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     aspectRatio: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
   },
   chips: {
     flexDirection: 'row',

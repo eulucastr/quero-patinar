@@ -71,6 +71,14 @@ export default function EntrarScreen() {
   return (
     <FormScreen>
       <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>
+        <View style={[styles.mark, { backgroundColor: colors.primary }]}>
+          <Ionicons name="location" size={36} color={colors.onPrimary} />
+        </View>
+        <View style={styles.dots}>
+          {[colors.spot, colors.group, colors.event].map((color) => (
+            <View key={color} style={[styles.dot, { backgroundColor: color }]} />
+          ))}
+        </View>
         <AppText variant="title">Quero Patinar</AppText>
         <AppText color="textMuted">
           {creating ? 'Crie sua conta.' : 'Entre para encontrar seu próximo rolê.'}
@@ -151,5 +159,23 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     gap: spacing.xs,
+    marginBottom: spacing.md,
+  },
+  mark: {
+    width: 80,
+    height: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.lg,
+  },
+  dots: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginVertical: spacing.xs,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
   },
 });

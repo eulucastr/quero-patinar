@@ -1,3 +1,4 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { Redirect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -6,7 +7,8 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ChoiceGroup } from '@/components/ui/choice-group';
+import { Chip } from '@/components/ui/chip';
+import { Tag } from '@/components/ui/tag';
 import { useAuth } from '@/lib/auth';
 import {
   fetchReviewItems,
@@ -60,7 +62,16 @@ function ReviewList() {
       data={data ?? []}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={
-        <ChoiceGroup label="Situação" options={STATUSES} selected={[status]} onPress={setStatus} />
+        <View style={styles.filters}>
+          {STATUSES.map(({ value, label }) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={status === value}
+              onPress={() => setStatus(value)}
+            />
+          ))}
+        </View>
       }
       renderItem={({ item }) => {
         const image = imageUrl(
@@ -71,20 +82,31 @@ function ReviewList() {
           <Card>
             <Pressable
               accessibilityRole="button"
+              accessibilityHint="Ver detalhes"
               style={styles.summary}
               onPress={() =>
                 router.push({ pathname: '/revisao', params: { kind: item.kind, id: item.id } })
               }>
-            <AppText variant="label" color="tint">
-              {item.kind === 'group' ? 'Grupo' : 'Pico'}
-              {item.author ? ` · por @${item.author}` : ''}
-            </AppText>
-            {image && <Image source={{ uri: image }} style={styles.image} contentFit="contain" />}
-            <AppText variant="subtitle">{item.name}</AppText>
-            {!!item.description && <AppText numberOfLines={2}>{item.description}</AppText>}
-            <AppText variant="label" color="tint">
-              Ver detalhes ›
-            </AppText>
+              {image ? (
+                <Image source={{ uri: image }} style={styles.image} contentFit="cover" />
+              ) : (
+                <View style={[styles.image, { backgroundColor: colors.accent }]} />
+              )}
+              <View style={styles.info}>
+                <Tag
+                  tone={item.kind}
+                  icon={item.kind === 'group' ? 'people' : 'location'}
+                  label={item.kind === 'group' ? 'Grupo' : 'Pico'}
+                />
+                <AppText variant="subtitle">{item.name}</AppText>
+                {!!item.author && (
+                  <AppText variant="label" color="textMuted">
+                    por @{item.author}
+                  </AppText>
+                )}
+                {!!item.description && <AppText numberOfLines={2}>{item.description}</AppText>}
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
             {item.latitude !== null && item.longitude !== null && (
               <Button
@@ -141,13 +163,24 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
   },
-  summary: {
+  filters: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
   image: {
-    width: '100%',
-    height: 160,
-    borderRadius: radius.md,
+    width: 72,
+    height: 96,
+    borderRadius: radius.pill,
+  },
+  info: {
+    flex: 1,
+    gap: spacing.xs,
   },
   actions: {
     flexDirection: 'row',

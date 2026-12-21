@@ -1,21 +1,24 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LocationPicker, type Point } from '@/components/group/location-picker';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { ChoiceGroup } from '@/components/ui/choice-group';
+import { LocationRow } from '@/components/ui/location-row';
 import { TextField } from '@/components/ui/text-field';
 import { MODALITIES, type Profile } from '@/lib/profile';
 import { createSpot } from '@/lib/spots';
 import { removeImage, uploadImage } from '@/lib/storage';
-import { radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 
 type Errors = { name?: string; point?: string; modalities?: string; form?: string };
 
 export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => void }) {
+  const { colors } = useAppTheme();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [modalities, setModalities] = useState<Profile['modalities']>([]);
@@ -66,6 +69,21 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
 
   return (
     <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={photo ? 'Trocar foto' : 'Adicionar foto (opcional)'}
+        onPress={pickPhoto}
+        disabled={saving}
+        style={[styles.photo, { backgroundColor: colors.accent }]}>
+        {photo ? (
+          <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} />
+        ) : (
+          <View style={[styles.photoIcon, { backgroundColor: colors.spot }]}>
+            <Ionicons name="camera" size={24} color={colors.onSpot} />
+          </View>
+        )}
+        {!photo && <AppText variant="label">Adicionar foto (opcional)</AppText>}
+      </Pressable>
       <TextField
         label="Nome do pico"
         value={name}
@@ -73,20 +91,13 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
         error={errors.name}
         maxLength={60}
       />
-      <View style={styles.tight}>
-        <AppText variant="label">{point ? '✓ Local marcado no mapa' : 'Local no mapa'}</AppText>
-        <Button
-          label={point ? 'Mudar local' : 'Marcar no mapa'}
-          variant="accent"
-          onPress={() => setPicking(true)}
-          disabled={saving}
-        />
-        {!!errors.point && (
-          <AppText variant="label" color="danger">
-            {errors.point}
-          </AppText>
-        )}
-      </View>
+      <LocationRow
+        kind="spot"
+        marked={!!point}
+        error={errors.point}
+        disabled={saving}
+        onPress={() => setPicking(true)}
+      />
       <LocationPicker
         visible={picking}
         initial={point}
@@ -121,13 +132,6 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
         multiline
         maxLength={500}
       />
-      {photo && <Image source={{ uri: photo.uri }} style={styles.photo} />}
-      <Button
-        label={photo ? 'Trocar foto' : 'Adicionar foto (opcional)'}
-        variant="accent"
-        onPress={pickPhoto}
-        disabled={saving}
-      />
       {!!errors.form && (
         <AppText variant="label" color="danger">
           {errors.form}
@@ -144,12 +148,20 @@ export function SpotForm({ userId, onSaved }: { userId: string; onSaved: () => v
 }
 
 const styles = StyleSheet.create({
-  tight: {
-    gap: spacing.xs,
-  },
   photo: {
     width: '100%',
     aspectRatio: 4 / 3,
-    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    overflow: 'hidden',
+    borderRadius: radius.lg,
+  },
+  photoIcon: {
+    width: 56,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
   },
 });

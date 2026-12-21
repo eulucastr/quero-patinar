@@ -1,3 +1,4 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
@@ -7,6 +8,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Tag } from '@/components/ui/tag';
 import { useAuth } from '@/lib/auth';
 import { fetchMyGroups, logoUrl, type Group } from '@/lib/groups';
 import { useFocusData } from '@/lib/use-focus-data';
@@ -44,7 +46,7 @@ function MyGroups({ userId }: { userId: string }) {
       keyExtractor={(group) => group.id}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Button label="Criar grupo" variant="group" onPress={() => router.push('/novo-grupo')} />
+          <Button label="Criar grupo" icon="add" variant="group" onPress={() => router.push('/novo-grupo')} />
           <AppText variant="subtitle">Meus grupos</AppText>
         </View>
       }
@@ -57,15 +59,18 @@ function MyGroups({ userId }: { userId: string }) {
             <View style={styles.info}>
               <AppText variant="subtitle">{item.name}</AppText>
               <AppText variant="label" color="textMuted">
-                {item.city} · {item.memberCount}{' '}
-                {item.memberCount === 1 ? 'participante' : 'participantes'}
+                {item.city}
               </AppText>
-              {item.status === 'rejected' && (
-                <AppText variant="label" color="danger">
-                  Recusado
-                </AppText>
-              )}
+              <View style={styles.tags}>
+                <Tag
+                  icon="people"
+                  tone="group"
+                  label={`${item.memberCount} ${item.memberCount === 1 ? 'participante' : 'participantes'}`}
+                />
+                {item.status === 'rejected' && <Tag icon="close-circle" label="Recusado" />}
+              </View>
             </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
           </Card>
         </Pressable>
       )}
@@ -106,5 +111,11 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
+    gap: spacing.xs,
+  },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
   },
 });

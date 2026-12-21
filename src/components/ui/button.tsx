@@ -1,3 +1,4 @@
+import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ionicons';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
@@ -10,6 +11,8 @@ const VARIANTS = {
   spot: ['spot', 'onSpot'],
   group: ['group', 'onGroup'],
   event: ['event', 'onEvent'],
+  // Ações que apagam algo: sempre com ícone e texto claro, porque vermelho também é de eventos.
+  danger: ['accent', 'danger'],
 } as const satisfies Record<string, readonly [keyof Colors, keyof Colors]>;
 
 type Props = {
@@ -18,9 +21,10 @@ type Props = {
   variant?: keyof typeof VARIANTS;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  icon?: IoniconsIconName;
 };
 
-export function Button({ label, onPress, variant = 'primary', style, disabled }: Props) {
+export function Button({ label, onPress, variant = 'primary', style, disabled, icon }: Props) {
   const { colors } = useAppTheme();
   const [background, foreground] = VARIANTS[variant];
 
@@ -34,6 +38,7 @@ export function Button({ label, onPress, variant = 'primary', style, disabled }:
         { backgroundColor: colors[background], opacity: pressed || disabled ? 0.7 : 1 },
         style,
       ]}>
+      {icon && <Ionicons name={icon} size={18} color={colors[foreground]} />}
       <AppText variant="label" color={foreground} style={styles.label}>
         {label}
       </AppText>
@@ -43,6 +48,8 @@ export function Button({ label, onPress, variant = 'primary', style, disabled }:
 
 const styles = StyleSheet.create({
   button: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',

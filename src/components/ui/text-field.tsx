@@ -19,7 +19,7 @@ export function TextField({ label, error, style, ...props }: Props) {
         placeholderTextColor={colors.textMuted}
         style={[
           styles.input,
-          { color: colors.text, backgroundColor: colors.surface, borderColor: error ? colors.danger : colors.border },
+          { color: colors.text, backgroundColor: colors.accent, borderColor: error ? colors.danger : colors.accent },
           style,
         ]}
         {...props}

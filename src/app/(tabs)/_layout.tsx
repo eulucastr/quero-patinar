@@ -19,7 +19,7 @@ export default function TabLayout() {
       <Tabs.Screen name="comunidade" options={{ title: 'Comunidade' }} />
       <Tabs.Screen name="eventos" options={{ title: 'Eventos' }} />
       <Tabs.Screen name="moderacao" options={{ title: 'Moderação' }} />
-      <Tabs.Screen name="perfil" options={{ title: 'Perfil' }} />
+      <Tabs.Screen name="perfil" options={{ title: 'Perfil', headerShown: false }} />
     </Tabs>
   );
 }

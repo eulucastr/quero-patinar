@@ -7,6 +7,7 @@ import { GroupLogo } from '@/components/group/group-logo';
 import { LocationPicker, type Point } from '@/components/group/location-picker';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { LocationRow } from '@/components/ui/location-row';
 import { TextField } from '@/components/ui/text-field';
 import { logoUrl, type GroupInput } from '@/lib/groups';
 import { removeImage, uploadImage } from '@/lib/storage';
@@ -91,7 +92,7 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
     <>
       <View style={styles.logo}>
         <GroupLogo uri={image?.uri ?? logoUrl(initial.logo_path)} size={112} />
-        <Button label="Escolher logo" variant="accent" onPress={pickLogo} disabled={saving} />
+        <Button label="Escolher logo" icon="image-outline" variant="accent" onPress={pickLogo} disabled={saving} />
       </View>
       <TextField
         label="Nome do grupo"
@@ -100,22 +101,13 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
         error={errors.name}
         maxLength={60}
       />
-      <View style={styles.location}>
-        <AppText variant="label">
-          {point ? '✓ Local marcado no mapa' : 'Local no mapa'}
-        </AppText>
-        <Button
-          label={point ? 'Mudar local' : 'Marcar no mapa'}
-          variant="accent"
-          onPress={() => setPicking(true)}
-          disabled={saving}
-        />
-        {!!errors.point && (
-          <AppText variant="label" color="danger">
-            {errors.point}
-          </AppText>
-        )}
-      </View>
+      <LocationRow
+        kind="group"
+        marked={!!point}
+        error={errors.point}
+        disabled={saving}
+        onPress={() => setPicking(true)}
+      />
       <LocationPicker
         visible={picking}
         initial={point}
@@ -155,9 +147,6 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
 }
 
 const styles = StyleSheet.create({
-  location: {
-    gap: spacing.xs,
-  },
   logo: {
     alignItems: 'center',
     gap: spacing.sm,

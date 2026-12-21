@@ -26,6 +26,8 @@ One look on iOS and Android, white and near-black, with colour coming from the m
 - **Components:** use `src/components/ui` before creating new ones.
 - **Navigation:** floating tab bar (`src/components/floating-tab-bar.tsx`) with a **+** button. Screens inside tabs leave room with `useTabBarSpace()`. The stack uses `expo-router/js-stack`.
 - **Map:** full screen, with search, filter chips and details sliding up from the bottom.
+- **Map headers:** profile (the city) and group page (its pin) open with a still map (`components/map-header.tsx`), with the avatar or logo overlapping it.
+- **Lists and forms:** types are marked with `Tag` (icon + label); inputs are filled with `accent`; buttons that delete use the `danger` variant with an icon and a clear label.
 - **Platforms:** no platform-specific styling without a clear reason.
 
 ## What stays native
