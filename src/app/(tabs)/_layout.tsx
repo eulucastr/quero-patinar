@@ -2,6 +2,7 @@ import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ioni
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 
+import { useAuth } from '@/lib/auth';
 import { fonts, typography, useAppTheme } from '@/theme';
 
 function tabIcon(active: IoniconsIconName, inactive: IoniconsIconName) {
@@ -12,6 +13,7 @@ function tabIcon(active: IoniconsIconName, inactive: IoniconsIconName) {
 
 export default function TabLayout() {
   const { colors } = useAppTheme();
+  const { isAdmin } = useAuth();
 
   return (
     <Tabs
@@ -33,6 +35,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="eventos"
         options={{ title: 'Eventos', tabBarIcon: tabIcon('calendar', 'calendar-outline') }}
+      />
+      <Tabs.Screen
+        name="moderacao"
+        options={{
+          title: 'Moderação',
+          tabBarIcon: tabIcon('shield-checkmark', 'shield-checkmark-outline'),
+          // Só aparece para quem administra. O banco confere a permissão de qualquer forma.
+          href: isAdmin ? undefined : null,
+        }}
       />
       <Tabs.Screen
         name="perfil"

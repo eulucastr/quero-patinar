@@ -1,4 +1,4 @@
-import Ionicons from '@react-native-vector-icons/ionicons';
+import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 import { useRef, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
@@ -16,6 +16,9 @@ export type Point = { latitude: number; longitude: number };
 type Props = {
   visible: boolean;
   initial: Point | null;
+  icon: IoniconsIconName;
+  title: string;
+  hint: string;
   onConfirm: (point: Point) => void;
   onCancel: () => void;
 };
@@ -31,7 +34,7 @@ export function LocationPicker({ visible, ...props }: Props) {
 }
 
 /** O pino fica parado no centro e a pessoa arrasta o mapa por baixo dele. */
-function Picker({ initial, onConfirm, onCancel }: Omit<Props, 'visible'>) {
+function Picker({ initial, icon, title, hint, onConfirm, onCancel }: Omit<Props, 'visible'>) {
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const mapRef = useRef<MapView>(null);
@@ -63,17 +66,14 @@ function Picker({ initial, onConfirm, onCancel }: Omit<Props, 'visible'>) {
 
       <View style={styles.center} pointerEvents="none">
         <View style={[styles.pin, { backgroundColor: colors.primary }]}>
-          <Ionicons name="people" size={20} color={colors.onPrimary} />
+          <Ionicons name={icon} size={20} color={colors.onPrimary} />
         </View>
       </View>
 
       <View style={[styles.top, { top: insets.top + spacing.sm }]} pointerEvents="none">
         <Card>
-          <AppText variant="subtitle">Onde o grupo aparece</AppText>
-          <AppText color="textMuted">
-            Arraste o mapa até um ponto de encontro público. Todos verão este local, então não
-            marque sua casa.
-          </AppText>
+          <AppText variant="subtitle">{title}</AppText>
+          <AppText color="textMuted">{hint}</AppText>
         </Card>
       </View>
 

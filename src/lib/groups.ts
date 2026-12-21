@@ -1,3 +1,5 @@
+import type { ReviewStatus } from '@/lib/review';
+import { imageUrl, removeImage } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 
 export type Group = {
@@ -9,6 +11,7 @@ export type Group = {
   created_by: string | null;
   latitude: number | null;
   longitude: number | null;
+  status: ReviewStatus;
   memberCount: number;
 };
 
@@ -24,8 +27,7 @@ export type GroupInput = {
 };
 
 const GROUP_FIELDS =
-  'id, name, city, description, logo_path, created_by, latitude, longitude, group_members(count)' as const;
-const BUCKET = 'group-logos';
+  'id, name, city, description, logo_path, created_by, latitude, longitude, status, group_members(count)' as const;
 
 type Row = Omit<Group, 'memberCount'> & { group_members: unknown };
 
@@ -40,7 +42,7 @@ function client() {
 }
 
 export function logoUrl(path: string | null) {
-  return path && supabase ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null;
+  return imageUrl('group-logos', path);
 }
 
 export async function fetchMyGroups(userId: string) {
@@ -57,12 +59,13 @@ export async function fetchMyGroups(userId: string) {
   return (data as Row[]).map(toGroup);
 }
 
-/** Grupos com local marcado, para o mapa. */
-export async function fetchMapGroups() {
+/** Grupos com local marcado, para o mapa. Os recusados só aparecem para quem criou. */
+export async function fetchMapGroups(userId: string) {
   const { data, error } = await client()
     .from('groups')
     .select(GROUP_FIELDS)
     .not('latitude', 'is', null)
+    .or(`status.neq.rejected,created_by.eq.${userId}`)
     .limit(500);
   if (error) throw error;
   return (data as Row[]).map(toGroup);
@@ -100,7 +103,7 @@ export async function updateGroup(id: string, input: GroupInput) {
 export async function deleteGroup(group: Group) {
   const { error } = await client().from('groups').delete().eq('id', group.id);
   if (error) throw error;
-  if (group.logo_path) await removeLogo(group.logo_path);
+  if (group.logo_path) await removeImage('group-logos', group.logo_path);
 }
 
 export async function joinGroup(id: string) {
@@ -115,21 +118,4 @@ export async function leaveGroup(id: string, userId: string) {
     .eq('group_id', id)
     .eq('user_id', userId);
   if (error) throw error;
-}
-
-/** Envia a imagem escolhida para a pasta da pessoa e retorna o caminho salvo. */
-export async function uploadLogo(userId: string, uri: string, mimeType = 'image/jpeg') {
-  const body = await fetch(uri).then((response) => response.arrayBuffer());
-  const extension = mimeType.split('/')[1] ?? 'jpeg';
-  const path = `${userId}/${Date.now()}.${extension}`;
-  const { error } = await client().storage.from(BUCKET).upload(path, body, {
-    contentType: mimeType,
-  });
-  if (error) throw error;
-  return path;
-}
-
-export async function removeLogo(path: string) {
-  // Se falhar, sobra só um arquivo sem uso: não vale interromper a pessoa.
-  await client().storage.from(BUCKET).remove([path]);
 }

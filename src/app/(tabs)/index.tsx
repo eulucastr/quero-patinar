@@ -1,5 +1,6 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { Image } from 'expo-image';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
@@ -10,25 +11,41 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
-import { SAMPLE_SPOTS } from '@/data/sample-spots';
 import { useAuth } from '@/lib/auth';
-import { fetchMapGroups, logoUrl, type Group } from '@/lib/groups';
+import { fetchMapGroups, logoUrl } from '@/lib/groups';
 import { RIO_DE_JANEIRO } from '@/lib/map';
+import { labelFor, MODALITIES } from '@/lib/profile';
+import { fetchMapSpots } from '@/lib/spots';
+import { imageUrl } from '@/lib/storage';
 import { useFocusData } from '@/lib/use-focus-data';
-import { spacing } from '@/theme';
+import { useMyLocation } from '@/lib/use-my-location';
+import { radius, spacing } from '@/theme';
+
+const CLOSE = { latitudeDelta: 0.02, longitudeDelta: 0.02 };
 
 export default function MapaScreen() {
   const router = useRouter();
+  // Preenchidos quando a moderação pede para ver um local.
+  const { lat, lng } = useLocalSearchParams<{ lat?: string; lng?: string }>();
   const mapRef = useRef<MapView>(null);
-  const signedIn = !!useAuth().profile;
-  const loader = useCallback(
-    () => (signedIn ? fetchMapGroups() : Promise.resolve<Group[]>([])),
-    [signedIn],
-  );
-  const { data: groups, failed, reload } = useFocusData(loader);
+  const { session, profile } = useAuth();
+  const userId = profile ? session?.user.id : undefined;
+  const myLocation = useMyLocation();
+  const loader = useCallback(async () => {
+    if (!userId) return { groups: [], spots: [] };
+    const [groups, spots] = await Promise.all([fetchMapGroups(userId), fetchMapSpots(userId)]);
+    return { groups, spots };
+  }, [userId]);
+  const { data, failed, reload } = useFocusData(loader);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const spot = SAMPLE_SPOTS.find((item) => item.id === selectedId);
-  const group = groups?.find((item) => item.id === selectedId);
+  const spot = data?.spots.find((item) => item.id === selectedId);
+  const group = data?.groups.find((item) => item.id === selectedId);
+  const photo = spot ? imageUrl('spot-photos', spot.photo_path) : null;
+
+  useEffect(() => {
+    if (!lat || !lng) return;
+    mapRef.current?.animateToRegion({ latitude: Number(lat), longitude: Number(lng), ...CLOSE });
+  }, [lat, lng]);
 
   return (
     <View style={styles.container}>
@@ -36,20 +53,22 @@ export default function MapaScreen() {
         ref={mapRef}
         style={styles.map}
         initialRegion={RIO_DE_JANEIRO}
+        showsUserLocation={myLocation.granted}
+        showsMyLocationButton={false}
         onPress={(event) => {
           // No iOS, tocar em um pino também dispara o toque no mapa.
           if (event.nativeEvent.action !== 'marker-press') setSelectedId(null);
         }}>
-        {SAMPLE_SPOTS.map((item) => (
+        {data?.spots.map((item) => (
           <Marker
             key={item.id}
-            coordinate={item}
+            coordinate={{ latitude: item.latitude, longitude: item.longitude }}
             anchor={{ x: 0.5, y: 0.5 }}
             onPress={() => setSelectedId(item.id)}>
             <SpotPin selected={item.id === selectedId} />
           </Marker>
         ))}
-        {groups?.map((item) => (
+        {data?.groups.map((item) => (
           <Marker
             key={item.id}
             coordinate={{ latitude: item.latitude!, longitude: item.longitude! }}
@@ -62,14 +81,27 @@ export default function MapaScreen() {
 
       <View style={styles.overlay} pointerEvents="box-none">
         <Button
-          label="Voltar ao Rio"
+          label={myLocation.loading ? 'Localizando…' : 'Minha localização'}
           variant="accent"
-          style={styles.recenter}
-          onPress={() => mapRef.current?.animateToRegion(RIO_DE_JANEIRO)}
+          style={styles.floating}
+          disabled={myLocation.loading}
+          onPress={async () => {
+            const coords = await myLocation.locate();
+            if (!coords) return;
+            const { latitude, longitude } = coords;
+            mapRef.current?.animateToRegion({ latitude, longitude, ...CLOSE });
+          }}
         />
+        {userId && !spot && !group && (
+          <Button
+            label="Adicionar pico"
+            style={styles.floating}
+            onPress={() => router.push('/novo-pico')}
+          />
+        )}
         {failed && (
           <Card>
-            <AppText color="danger">Não foi possível carregar os grupos.</AppText>
+            <AppText color="danger">Não foi possível carregar o mapa.</AppText>
             <Button label="Tentar de novo" onPress={reload} />
           </Card>
         )}
@@ -85,6 +117,11 @@ export default function MapaScreen() {
                 </AppText>
               </View>
             </View>
+            {group.status === 'rejected' && (
+              <AppText variant="label" color="danger">
+                Recusado: só você vê este grupo.
+              </AppText>
+            )}
             <Button
               label="Ver grupo"
               onPress={() => router.push({ pathname: '/grupo/[id]', params: { id: group.id } })}
@@ -94,13 +131,17 @@ export default function MapaScreen() {
         )}
         {spot && (
           <Card>
+            {photo && <Image source={{ uri: photo }} style={styles.photo} />}
             <AppText variant="subtitle">{spot.name}</AppText>
-            <AppText variant="label" color="textMuted">
-              Pico de exemplo
-            </AppText>
+            {spot.status === 'rejected' && (
+              <AppText variant="label" color="danger">
+                Recusado: só você vê este pico.
+              </AppText>
+            )}
+            {!!spot.description && <AppText numberOfLines={4}>{spot.description}</AppText>}
             <View style={styles.chips}>
               {spot.modalities.map((modality) => (
-                <Chip key={modality} label={modality} />
+                <Chip key={modality} label={labelFor(MODALITIES, modality)} />
               ))}
             </View>
             <Button label="Fechar" onPress={() => setSelectedId(null)} />
@@ -125,7 +166,7 @@ const styles = StyleSheet.create({
     bottom: spacing.md,
     gap: spacing.sm,
   },
-  recenter: {
+  floating: {
     alignSelf: 'flex-end',
   },
   row: {
@@ -135,6 +176,11 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
+  },
+  photo: {
+    width: '100%',
+    height: 140,
+    borderRadius: radius.md,
   },
   chips: {
     flexDirection: 'row',

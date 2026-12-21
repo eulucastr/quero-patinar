@@ -8,7 +8,8 @@ import { LocationPicker, type Point } from '@/components/group/location-picker';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { logoUrl, removeLogo, uploadLogo, type GroupInput } from '@/lib/groups';
+import { logoUrl, type GroupInput } from '@/lib/groups';
+import { removeImage, uploadImage } from '@/lib/storage';
 import { spacing } from '@/theme';
 
 type Props = {
@@ -67,7 +68,7 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
     setSaving(true);
     let uploaded: string | null = null;
     try {
-      if (image) uploaded = await uploadLogo(userId, image.uri, image.mimeType);
+      if (image) uploaded = await uploadImage('group-logos', userId, image.uri, image.mimeType);
       await onSubmit({
         name: name.trim(),
         city: city.trim(),
@@ -76,9 +77,9 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
         latitude: point.latitude,
         longitude: point.longitude,
       });
-      if (uploaded && initial.logo_path) await removeLogo(initial.logo_path);
+      if (uploaded && initial.logo_path) await removeImage('group-logos', initial.logo_path);
     } catch (cause) {
-      if (uploaded) await removeLogo(uploaded);
+      if (uploaded) await removeImage('group-logos', uploaded);
       if ((cause as { code?: string }).code === '23505') {
         setErrors({ name: 'Já existe um grupo com esse nome nessa cidade.' });
       } else setErrors({ form: 'Não foi possível salvar. Tente de novo.' });
@@ -118,6 +119,9 @@ export function GroupForm({ userId, initial, submitLabel, onSubmit }: Props) {
       <LocationPicker
         visible={picking}
         initial={point}
+        icon="people"
+        title="Onde o grupo aparece"
+        hint="Arraste o mapa até um ponto de encontro público. Todos verão este local, então não marque sua casa."
         onConfirm={choosePoint}
         onCancel={() => setPicking(false)}
       />

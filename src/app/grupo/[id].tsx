@@ -76,6 +76,11 @@ export default function GrupoScreen() {
           {group.memberCount === 1 ? 'participante' : 'participantes'}
         </AppText>
       </View>
+      {group.status === 'rejected' && (
+        <AppText color="danger" style={styles.center}>
+          Este grupo foi recusado pela moderação e não aparece para outras pessoas.
+        </AppText>
+      )}
       {!!group.description && <AppText>{group.description}</AppText>}
 
       {isAdmin ? (

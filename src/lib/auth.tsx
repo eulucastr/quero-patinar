@@ -8,6 +8,7 @@ type Auth = {
   status: 'loading' | 'ready' | 'error';
   session: Session | null;
   profile: Profile | null;
+  isAdmin: boolean;
   reload: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -20,13 +21,20 @@ export function useAuth() {
   return auth;
 }
 
-type Loaded = { userId: string; profile: Profile | null; failed: boolean };
+type Loaded = { userId: string; profile: Profile | null; isAdmin: boolean; failed: boolean };
+
+// Se a consulta falhar, a pessoa é tratada como usuária comum.
+async function fetchIsAdmin() {
+  const result = await supabase?.rpc('is_admin');
+  return result?.data === true;
+}
 
 async function load(userId: string): Promise<Loaded> {
   try {
-    return { userId, profile: await fetchProfile(userId), failed: false };
+    const [profile, isAdmin] = await Promise.all([fetchProfile(userId), fetchIsAdmin()]);
+    return { userId, profile, isAdmin, failed: false };
   } catch {
-    return { userId, profile: null, failed: true };
+    return { userId, profile: null, isAdmin: false, failed: true };
   }
 }
 
@@ -76,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         status,
         session: session ?? null,
         profile: current?.profile ?? null,
+        isAdmin: current?.isAdmin ?? false,
         reload,
         signOut,
       }}>

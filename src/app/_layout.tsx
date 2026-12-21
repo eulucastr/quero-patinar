@@ -87,6 +87,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={!!profile}>
         <Stack.Screen name="grupo/[id]" options={{ title: 'Grupo' }} />
+        <Stack.Screen name="novo-pico" options={{ title: 'Novo pico' }} />
         <Stack.Screen name="novo-grupo" options={{ title: 'Novo grupo' }} />
         <Stack.Screen name="editar-grupo" options={{ title: 'Editar grupo' }} />
       </Stack.Protected>

@@ -25,6 +25,12 @@ Skater groups form around cities. A group has a name, logo, city, description an
 - Events will be able to belong to a group.
 - Needed before public launch: reporting groups and removing members.
 
+## Moderation
+
+New groups and spots are visible right away and marked as pending. An admin approves or rejects them in the Moderação tab. Rejected items are hidden from everyone except their creator and admins, and can be restored. Editing an approved group sends it back to pending. Events will use the same flow.
+
+Admins are added only in the Supabase SQL Editor; the database enforces the permissions.
+
 ## Features by phase
 
 Spots and events come first because they stay useful while there are few users.

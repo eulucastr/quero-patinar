@@ -58,6 +58,11 @@ function MyGroups({ userId }: { userId: string }) {
                 {item.city} · {item.memberCount}{' '}
                 {item.memberCount === 1 ? 'participante' : 'participantes'}
               </AppText>
+              {item.status === 'rejected' && (
+                <AppText variant="label" color="danger">
+                  Recusado
+                </AppText>
+              )}
             </View>
           </Card>
         </Pressable>

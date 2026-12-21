@@ -47,7 +47,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Quero Patinar acessa suas fotos para você escolher o logo do grupo.",
+          "photosPermission": "O Quero Patinar acessa suas fotos para você escolher imagens de grupos e picos.",
           "cameraPermission": false,
           "microphonePermission": false
         }
