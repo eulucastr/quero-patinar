@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { FormScreen } from '@/components/ui/form-screen';
 import { TextField } from '@/components/ui/text-field';
+import { signInWithGoogle } from '@/lib/google';
 import { supabase } from '@/lib/supabase';
 import { spacing } from '@/theme';
 
@@ -53,6 +54,18 @@ export default function EntrarScreen() {
     }
   }
 
+  async function continueWithGoogle() {
+    setMessage(null);
+    setSending(true);
+    try {
+      await signInWithGoogle();
+    } catch {
+      setMessage({ text: 'Não foi possível entrar com o Google. Tente de novo.', isError: true });
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <FormScreen>
       <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>
@@ -61,6 +74,10 @@ export default function EntrarScreen() {
           {creating ? 'Crie sua conta.' : 'Entre para encontrar seu próximo rolê.'}
         </AppText>
       </View>
+      <Button label="Continuar com Google" onPress={continueWithGoogle} disabled={sending} />
+      <AppText variant="label" color="textMuted" style={styles.divider}>
+        ou use seu e-mail
+      </AppText>
       <TextField
         label="E-mail"
         value={email}
@@ -103,6 +120,9 @@ export default function EntrarScreen() {
 }
 
 const styles = StyleSheet.create({
+  divider: {
+    textAlign: 'center',
+  },
   header: {
     alignItems: 'center',
     gap: spacing.xs,

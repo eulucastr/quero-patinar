@@ -4,7 +4,6 @@ import { supabase } from '@/lib/supabase';
 export const SKATES = [
   { value: 'inline', label: 'Inline' },
   { value: 'quad', label: 'Quad' },
-  { value: 'ambos', label: 'Os dois' },
 ] as const;
 
 export const MODALITIES = [
@@ -41,7 +40,7 @@ export type Profile = {
   name: string;
   city: string;
   neighborhood: string | null;
-  skates: Value<typeof SKATES>;
+  skates: Value<typeof SKATES> | 'ambos'; // 'ambos' = inline e quad
   modalities: Value<typeof MODALITIES>[];
   level: Value<typeof LEVELS>;
   bio: string | null;
@@ -50,6 +49,23 @@ export type Profile = {
   show_age: boolean;
   show_gender: boolean;
 };
+
+export type Skate = Value<typeof SKATES>;
+
+export function toSkateList(skates: Profile['skates'] | undefined): Skate[] {
+  if (!skates) return [];
+  return skates === 'ambos' ? ['inline', 'quad'] : [skates];
+}
+
+export function fromSkateList(list: Skate[]): Profile['skates'] | undefined {
+  return list.length > 1 ? 'ambos' : list[0];
+}
+
+export function skatesLabel(skates: Profile['skates']) {
+  return toSkateList(skates)
+    .map((skate) => labelFor(SKATES, skate))
+    .join(' e ');
+}
 
 export function labelFor(options: readonly { value: string; label: string }[], value: string) {
   return options.find((option) => option.value === value)?.label ?? value;

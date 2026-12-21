@@ -37,7 +37,13 @@
         }
       ],
       "expo-sqlite",
-      "@react-native-vector-icons/ionicons"
+      "@react-native-vector-icons/ionicons",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Quero Patinar usa sua localização para preencher sua cidade e bairro."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

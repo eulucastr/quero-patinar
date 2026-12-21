@@ -3,7 +3,12 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { radius, spacing, typography, useAppTheme } from '@/theme';
 
-export function TextField({ label, style, ...props }: TextInputProps & { label: string }) {
+type Props = TextInputProps & {
+  label: string;
+  error?: string;
+};
+
+export function TextField({ label, error, style, ...props }: Props) {
   const { colors } = useAppTheme();
 
   return (
@@ -14,11 +19,16 @@ export function TextField({ label, style, ...props }: TextInputProps & { label: 
         placeholderTextColor={colors.textMuted}
         style={[
           styles.input,
-          { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border },
+          { color: colors.text, backgroundColor: colors.surface, borderColor: error ? colors.danger : colors.border },
           style,
         ]}
         {...props}
       />
+      {!!error && (
+        <AppText variant="label" color="danger" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      )}
     </View>
   );
 }

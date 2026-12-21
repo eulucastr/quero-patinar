@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/lib/auth';
-import { LEVELS, labelFor, MODALITIES, SKATES } from '@/lib/profile';
+import { LEVELS, labelFor, MODALITIES, skatesLabel } from '@/lib/profile';
 import { spacing, useAppTheme } from '@/theme';
 
 export default function PerfilScreen() {
@@ -27,7 +27,7 @@ export default function PerfilScreen() {
             <AppText color="textMuted">@{profile.username}</AppText>
             <AppText>{[profile.neighborhood, profile.city].filter(Boolean).join(', ')}</AppText>
             <AppText variant="label" color="textMuted">
-              Patins: {labelFor(SKATES, profile.skates)} · {labelFor(LEVELS, profile.level)}
+              Patins: {skatesLabel(profile.skates)} · {labelFor(LEVELS, profile.level)}
             </AppText>
             {!!profile.bio && <AppText>{profile.bio}</AppText>}
             <View style={styles.chips}>

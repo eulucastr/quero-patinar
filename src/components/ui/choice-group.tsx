@@ -9,6 +9,7 @@ type Props<T extends string> = {
   selected: readonly T[];
   onPress: (value: T) => void;
   multiple?: boolean;
+  error?: string;
 };
 
 export function ChoiceGroup<T extends string>({
@@ -17,6 +18,7 @@ export function ChoiceGroup<T extends string>({
   selected,
   onPress,
   multiple = false,
+  error,
 }: Props<T>) {
   const { colors } = useAppTheme();
 
@@ -46,6 +48,11 @@ export function ChoiceGroup<T extends string>({
           );
         })}
       </View>
+      {!!error && (
+        <AppText variant="label" color="danger" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      )}
     </View>
   );
 }
